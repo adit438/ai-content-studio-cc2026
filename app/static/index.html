@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Content Studio — Cloud Computing Project 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .tab-active {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            box-shadow: 0 4px 14px 0 rgba(79, 70, 229, 0.35);
+        }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4f46e5;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shadow-md">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight text-slate-900">AI Content Studio</h1>
+                    <p class="text-xs text-slate-500">Multimodal Cloud AI Suite • Tugas Akhir CC 2026</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-medium bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full border border-emerald-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                Cloud API Connected
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+        
+        <!-- Navigation Tabs -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-6 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
+            <button onclick="switchTab('chat')" id="btn-chat" class="tab-btn tab-active flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium transition-all">
+                <i class="fa-solid fa-robot"></i> Chatbot LLM
+            </button>
+            <button onclick="switchTab('vision')" id="btn-vision" class="tab-btn text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium transition-all">
+                <i class="fa-solid fa-image"></i> Image & Caption
+            </button>
+            <button onclick="switchTab('t2i')" id="btn-t2i" class="tab-btn text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium transition-all">
+                <i class="fa-solid fa-paintbrush"></i> Text to Image
+            </button>
+            <button onclick="switchTab('stt')" id="btn-stt" class="tab-btn text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium transition-all">
+                <i class="fa-solid fa-microphone"></i> Audio to Text
+            </button>
+            <button onclick="switchTab('tts')" id="btn-tts" class="tab-btn text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium transition-all">
+                <i class="fa-solid fa-volume-high"></i> Text to Audio
+            </button>
+            <button onclick="switchTab('translate')" id="btn-translate" class="tab-btn text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium transition-all">
+                <i class="fa-solid fa-language"></i> Translate
+            </button>
+        </div>
+
+        <!-- ================= 1. TAB CHATBOT LLM (WAJIB) ================= -->
+        <section id="tab-chat" class="tab-content bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-sparkles text-indigo-400"></i>
+                    <div>
+                        <h2 class="font-semibold text-sm">AI Content Strategist (Llama 3.3 70B via Groq)</h2>
+                        <p class="text-[11px] text-slate-400">Brainstorm ide konten, skrip TikTok/Reels, hingga strategi copywriting</p>
+                    </div>
+                </div>
+                <button onclick="clearChat()" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg transition">
+                    <i class="fa-solid fa-trash-can mr-1"></i> Reset
+                </button>
+            </div>
+
+            <div id="chat-box" class="h-[420px] overflow-y-auto p-5 space-y-4 bg-slate-50/50">
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3.5 text-sm text-slate-700 max-w-2xl shadow-sm">
+                        Halo! Saya asisten AI Content Studio. Ceritakan produk atau topik konten kamu, nanti saya buatkan ide, skrip video, atau hooks yang menarik!
+                    </div>
+                </div>
+            </div>
+
+            <form onsubmit="sendChat(event)" class="p-4 bg-white border-t border-slate-200 flex gap-2">
+                <input type="text" id="chat-input" required placeholder="Contoh: Buatkan 3 ide konten TikTok untuk promosi kedai kopi lokal..." 
+                    class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                <button type="submit" id="chat-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition flex items-center gap-2">
+                    <span>Kirim</span> <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </section>
+
+        <!-- ================= 2. TAB IMAGE TO TEXT & AUTO CAPTION ================= -->
+        <section id="tab-vision" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <div class="mb-5">
+                <h2 class="font-bold text-lg text-slate-900">Image to Text & Auto Caption Generator</h2>
+                <p class="text-xs text-slate-500">Upload foto produk atau momen, Gemini Vision akan menganalisis gambar dan membuatkan caption siap posting.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="space-y-4">
+                    <div class="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center hover:border-indigo-500 transition cursor-pointer bg-slate-50" onclick="document.getElementById('vision-file').click()">
+                        <input type="file" id="vision-file" accept="image/*" class="hidden" onchange="previewImage(event)">
+                        <div id="vision-preview-placeholder">
+                            <i class="fa-solid fa-cloud-arrow-up text-3xl text-indigo-500 mb-2"></i>
+                            <p class="text-sm font-medium text-slate-700">Klik untuk pilih gambar</p>
+                            <p class="text-xs text-slate-400 mt-1">Format JPG, PNG, WEBP</p>
+                        </div>
+                        <img id="vision-preview" class="hidden max-h-60 mx-auto rounded-xl shadow-sm" />
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Target Platform Sosial Media</label>
+                        <select id="vision-platform" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <option value="Instagram">Instagram (Feed & Reels)</option>
+                            <option value="TikTok">TikTok</option>
+                            <option value="LinkedIn">LinkedIn (Profesional)</option>
+                            <option value="X / Twitter">X / Twitter</option>
+                            <option value="Deskripsi Objektif (Image-to-Text)">Hanya Deskripsi Gambar (Image-to-Text)</option>
+                        </select>
+                    </div>
+
+                    <button onclick="generateCaption()" id="vision-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-wand-sparkles"></i> Analisis & Buat Auto Caption
+                    </button>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Hasil Analisis & Caption</span>
+                        <button onclick="copyText('vision-result')" class="text-xs text-indigo-600 hover:underline"><i class="fa-regular fa-copy"></i> Salin</button>
+                    </div>
+                    <div id="vision-result" class="text-sm text-slate-700 whitespace-pre-line overflow-y-auto flex-1 min-h-[240px] leading-relaxed">
+                        Hasil deskripsi gambar dan rekomendasi caption akan muncul di sini...
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 3. TAB TEXT TO IMAGE ================= -->
+        <section id="tab-t2i" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <div class="mb-5">
+                <h2 class="font-bold text-lg text-slate-900">Text to Image Generator</h2>
+                <p class="text-xs text-slate-500">Buat ilustrasi poster, aset visual konten, atau mockup produk dari deskripsi teks (Powered by Pollinations Flux AI).</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 items-start">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Deskripsi Gambar (Prompt — disarankan Bahasa Inggris untuk hasil terbaik)</label>
+                        <textarea id="t2i-prompt" rows="4" placeholder="Contoh: Aesthetic iced matcha latte on a minimalist wooden table, warm morning sunlight, cozy cafe background, high resolution product photography"
+                            class="w-full p-3.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+                    </div>
+                    <button onclick="generateImage()" id="t2i-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-palette"></i> Generate Gambar AI
+                    </button>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-center min-h-[300px] flex flex-col items-center justify-center">
+                    <div id="t2i-placeholder" class="text-slate-400">
+                        <i class="fa-regular fa-image text-4xl mb-2"></i>
+                        <p class="text-xs">Gambar hasil generate akan tampil di sini</p>
+                    </div>
+                    <img id="t2i-output" class="hidden rounded-xl shadow-md max-h-80 mx-auto" />
+                    <a id="t2i-download" href="#" target="_blank" download="ai-generated.png" class="hidden mt-3 text-xs bg-slate-800 text-white px-4 py-2 rounded-lg hover:bg-slate-700">
+                        <i class="fa-solid fa-download mr-1"></i> Buka / Unduh Gambar Full HD
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 4. TAB AUDIO TO TEXT ================= -->
+        <section id="tab-stt" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <div class="mb-5">
+                <h2 class="font-bold text-lg text-slate-900">Audio to Text (Speech-to-Text Whisper)</h2>
+                <p class="text-xs text-slate-500">Rekam suara langsung lewat mikrofon atau unggah file rekaman untuk ditranskrip secara akurat.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="space-y-4">
+                    <!-- Rekam Langsung -->
+                    <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-center">
+                        <p class="text-xs font-semibold text-indigo-900 mb-3">Opsi 1: Rekam Suara Langsung</p>
+                        <div class="flex justify-center gap-3">
+                            <button type="button" id="record-start" onclick="startRecording()" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition">
+                                <i class="fa-solid fa-microphone"></i> Mulai Rekam
+                            </button>
+                            <button type="button" id="record-stop" onclick="stopRecording()" disabled class="bg-slate-300 text-slate-600 px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition cursor-not-allowed">
+                                <i class="fa-solid fa-stop"></i> Selesai & Transkrip
+                            </button>
+                        </div>
+                        <p id="record-status" class="text-[11px] text-slate-500 mt-2">Klik mulai untuk merekam ide konten secara lisan</p>
+                    </div>
+
+                    <!-- Upload File Audio -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <p class="text-xs font-semibold text-slate-700 mb-2">Opsi 2: Upload File Audio (.mp3, .wav, .m4a, .webm)</p>
+                        <input type="file" id="stt-file" accept="audio/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 mb-3">
+                        <button onclick="uploadAudioSTT()" id="stt-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-xs font-semibold transition">
+                            Transkrip File Audio
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-600 uppercase">Hasil Transkrip Teks</span>
+                        <button onclick="copyText('stt-result')" class="text-xs text-indigo-600 hover:underline"><i class="fa-regular fa-copy"></i> Salin</button>
+                    </div>
+                    <textarea id="stt-result" rows="8" placeholder="Teks hasil transkripsi audio akan muncul di sini..." class="w-full bg-white p-3 rounded-xl border border-slate-200 text-sm text-slate-700 flex-1 outline-none"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 5. TAB TEXT TO AUDIO ================= -->
+        <section id="tab-tts" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <div class="mb-5">
+                <h2 class="font-bold text-lg text-slate-900">Text to Audio (AI Voice-Over Generator)</h2>
+                <p class="text-xs text-slate-500">Ubah skrip narasi konten menjadi suara natural berkualitas tinggi siap pakai untuk video Reels/TikTok.</p>
+            </div>
+
+            <div class="space-y-4 max-w-3xl">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih Karakter Suara</label>
+                    <select id="tts-voice" class="w-full sm:w-80 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="id-ID-GadisNeural">Bahasa Indonesia — Gadis (Wanita Natural)</option>
+                        <option value="id-ID-ArdiNeural">Bahasa Indonesia — Ardi (Pria Natural)</option>
+                        <option value="en-US-AvaNeural">English (US) — Ava (Female)</option>
+                        <option value="en-US-AndrewNeural">English (US) — Andrew (Male)</option>
+                        <option value="ja-JP-NanamiNeural">Japanese — Nanami (Female)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Teks Skrip Narasi</label>
+                    <textarea id="tts-text" rows="4" placeholder="Masukkan naskah yang ingin diubah menjadi suara..." class="w-full p-3.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+
+                <button onclick="generateAudio()" id="tts-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+                    <i class="fa-solid fa-volume-high"></i> Generate Voice-Over MP3
+                </button>
+
+                <div id="tts-player-box" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 mt-4">
+                    <p class="text-xs font-semibold text-slate-700 mb-2">Preview Audio Voice-Over:</p>
+                    <audio id="tts-audio" controls class="w-full"></audio>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 6. TAB TRANSLATE MULTI-LANGUAGE ================= -->
+        <section id="tab-translate" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <div class="mb-5">
+                <h2 class="font-bold text-lg text-slate-900">AI Contextual Multi-Language Translator</h2>
+                <p class="text-xs text-slate-500">Terjemahkan caption atau skrip ke berbagai bahasa dengan penyesuaian gaya bahasa (tone) yang natural.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Bahasa Tujuan</label>
+                    <select id="trans-lang" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                        <option value="Inggris (English)">Inggris (English)</option>
+                        <option value="Indonesia">Indonesia</option>
+                        <option value="Jepang (Japanese)">Jepang (Japanese)</option>
+                        <option value="Korea (Korean)">Korea (Korean)</option>
+                        <option value="Arab (Arabic)">Arab (Arabic)</option>
+                        <option value="Mandarin (Chinese)">Mandarin (Chinese)</option>
+                        <option value="Spanyol (Spanish)">Spanyol (Spanish)</option>
+                        <option value="Jawa Halus (Krama Inggil)">Jawa Halus (Krama Inggil)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Gaya Bahasa (Tone)</label>
+                    <select id="trans-tone" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">
+                        <option value="santai, gaul & menarik untuk media sosial">Santai & Menarik (Sosmed)</option>
+                        <option value="formal & profesional">Formal & Profesional</option>
+                        <option value="persuasif untuk iklan / marketing">Persuasif (Marketing/Iklan)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                    <textarea id="trans-input" rows="6" placeholder="Ketik atau tempel teks asal di sini..." class="w-full p-3.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+                <div class="relative">
+                    <textarea id="trans-output" rows="6" readonly placeholder="Hasil terjemahan..." class="w-full p-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none"></textarea>
+                    <button onclick="copyText('trans-output')" class="absolute top-3 right-3 text-xs bg-white border border-slate-200 px-2.5 py-1 rounded-lg text-slate-600 hover:text-indigo-600">
+                        <i class="fa-regular fa-copy"></i> Salin
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="translateText()" id="trans-btn" class="mt-4 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+                <i class="fa-solid fa-language"></i> Terjemahkan Sekarang
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs text-slate-400 border-t border-slate-200 bg-white">
+        Tugas Akhir Proyek Cloud Computing 2026 • FastAPI + Docker + Multimodal AI APIs
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        let chatHistory = [];
+        let mediaRecorder;
+        let audioChunks = [];
+
+        // Tab Switcher
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-${tabName}`);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        }
+
+        function copyText(elementId) {
+            const el = document.getElementById(elementId);
+            const text = el.value !== undefined ? el.value : el.innerText;
+            navigator.clipboard.writeText(text);
+            alert('Teks berhasil disalin ke clipboard!');
+        }
+
+        // 1. CHATBOT LLM
+        async function sendChat(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            appendChatBubble('user', message);
+            input.value = '';
+            const btn = document.getElementById('chat-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loader"></span>';
+
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message, history: chatHistory })
+                });
+                const data = await res.json();
+                appendChatBubble('ai', data.reply);
+                chatHistory.push({ role: 'user', content: message });
+                chatHistory.push({ role: 'assistant', content: data.reply });
+            } catch (err) {
+                appendChatBubble('ai', 'Terjadi kesalahan koneksi ke server.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>Kirim</span> <i class="fa-solid fa-paper-plane"></i>';
+            }
+        }
+
+        function appendChatBubble(sender, text) {
+            const box = document.getElementById('chat-box');
+            const wrapper = document.createElement('div');
+            wrapper.className = sender === 'user' ? 'flex items-start justify-end gap-3' : 'flex items-start gap-3';
+            
+            const formattedText = text.replace(/\n/g, '<br>');
+            if (sender === 'user') {
+                wrapper.innerHTML = `
+                    <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-none p-3.5 text-sm max-w-2xl shadow-sm">${formattedText}</div>
+                `;
+            } else {
+                wrapper.innerHTML = `
+                    <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-robot"></i></div>
+                    <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3.5 text-sm text-slate-700 max-w-2xl shadow-sm leading-relaxed">${formattedText}</div>
+                `;
+            }
+            box.appendChild(wrapper);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function clearChat() {
+            chatHistory = [];
+            document.getElementById('chat-box').innerHTML = '';
+            appendChatBubble('ai', 'Percakapan direset. Silakan tanyakan ide konten baru!');
+        }
+
+        // 2. IMAGE TO TEXT & AUTO CAPTION
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    document.getElementById('vision-preview').src = e.target.result;
+                    document.getElementById('vision-preview').classList.remove('hidden');
+                    document.getElementById('vision-preview-placeholder').classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function generateCaption() {
+            const fileInput = document.getElementById('vision-file');
+            if (!fileInput.files[0]) return alert('Pilih gambar terlebih dahulu!');
+
+            const btn = document.getElementById('vision-btn');
+            const resultBox = document.getElementById('vision-result');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loader"></span> Menganalisis Gambar...';
+            resultBox.innerText = 'AI sedang membaca visual dan menyusun caption...';
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('platform', document.getElementById('vision-platform').value);
+
+            try {
+                const res = await fetch('/api/image-caption', { method: 'POST', body: formData });
+                const data = await res.json();
+                resultBox.innerText = data.result;
+            } catch (err) {
+                resultBox.innerText = 'Gagal memproses gambar. Periksa API Key Gemini.';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-wand-sparkles"></i> Analisis & Buat Auto Caption';
+            }
+        }
+
+        // 3. TEXT TO IMAGE
+        async function generateImage() {
+            const prompt = document.getElementById('t2i-prompt').value.trim();
+            if (!prompt) return alert('Masukkan deskripsi gambar!');
+
+            const btn = document.getElementById('t2i-btn');
+            const img = document.getElementById('t2i-output');
+            const placeholder = document.getElementById('t2i-placeholder');
+            const dlBtn = document.getElementById('t2i-download');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loader"></span> Sedang Melukis AI...';
+
+            try {
+                const res = await fetch(`/api/text-to-image?prompt=${encodeURIComponent(prompt)}`);
+                const data = await res.json();
+                img.onload = () => {
+                    placeholder.classList.add('hidden');
+                    img.classList.remove('hidden');
+                    dlBtn.href = data.image_url;
+                    dlBtn.classList.remove('hidden');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-palette"></i> Generate Gambar AI';
+                };
+                img.src = data.image_url;
+            } catch (err) {
+                alert('Gagal membuat gambar.');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-palette"></i> Generate Gambar AI';
+            }
+        }
+
+        // 4. AUDIO TO TEXT (RECORD & UPLOAD)
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                mediaRecorder.onstop = async () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const formData = new FormData();
+                    formData.append('file', audioBlob, 'recording.webm');
+                    await sendAudioToServer(formData);
+                };
+
+                mediaRecorder.start();
+                document.getElementById('record-start').disabled = true;
+                document.getElementById('record-stop').disabled = false;
+                document.getElementById('record-stop').classList.remove('bg-slate-300', 'text-slate-600', 'cursor-not-allowed');
+                document.getElementById('record-stop').classList.add('bg-slate-900', 'text-white');
+                document.getElementById('record-status').innerText = '🔴 Sedang merekam... bicaralah dengan jelas.';
+            } catch (err) {
+                alert('Izin mikrofon ditolak atau tidak tersedia di browser.');
+            }
+        }
+
+        function stopRecording() {
+            mediaRecorder.stop();
+            document.getElementById('record-start').disabled = false;
+            document.getElementById('record-stop').disabled = true;
+            document.getElementById('record-stop').classList.add('bg-slate-300', 'text-slate-600', 'cursor-not-allowed');
+            document.getElementById('record-stop').classList.remove('bg-slate-900', 'text-white');
+            document.getElementById('record-status').innerText = 'Memproses transkrip audio...';
+        }
+
+        async function uploadAudioSTT() {
+            const fileInput = document.getElementById('stt-file');
+            if (!fileInput.files[0]) return alert('Pilih file audio terlebih dahulu!');
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            await sendAudioToServer(formData);
+        }
+
+        async function sendAudioToServer(formData) {
+            const resultBox = document.getElementById('stt-result');
+            resultBox.value = 'Sedang mentranskrip suara dengan Whisper AI...';
+            try {
+                const res = await fetch('/api/audio-to-text', { method: 'POST', body: formData });
+                const data = await res.json();
+                resultBox.value = data.transcript;
+                document.getElementById('record-status').innerText = 'Transkrip selesai!';
+            } catch (err) {
+                resultBox.value = 'Gagal melakukan transkripsi audio.';
+            }
+        }
+
+        // 5. TEXT TO AUDIO
+        async function generateAudio() {
+            const text = document.getElementById('tts-text').value.trim();
+            if (!text) return alert('Masukkan teks narasi!');
+
+            const voice = document.getElementById('tts-voice').value;
+            const btn = document.getElementById('tts-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loader"></span> Menghasilkan Suara...';
+
+            try {
+                const res = await fetch('/api/text-to-audio', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text, voice })
+                });
+                const blob = await res.blob();
+                const audioUrl = URL.createObjectURL(blob);
+                const audioEl = document.getElementById('tts-audio');
+                audioEl.src = audioUrl;
+                document.getElementById('tts-player-box').classList.remove('hidden');
+                audioEl.play();
+            } catch (err) {
+                alert('Gagal membuat audio.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> Generate Voice-Over MP3';
+            }
+        }
+
+        // 6. TRANSLATE
+        async function translateText() {
+            const text = document.getElementById('trans-input').value.trim();
+            if (!text) return alert('Masukkan teks yang ingin diterjemahkan!');
+
+            const target_lang = document.getElementById('trans-lang').value;
+            const tone = document.getElementById('trans-tone').value;
+            const btn = document.getElementById('trans-btn');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loader"></span> Menerjemahkan...';
+
+            try {
+                const res = await fetch('/api/translate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text, target_lang, tone })
+                });
+                const data = await res.json();
+                document.getElementById('trans-output').value = data.translated_text;
+            } catch (err) {
+                alert('Gagal menerjemahkan teks.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-language"></i> Terjemahkan Sekarang';
+            }
+        }
+    </script>
+</body>
+</html>

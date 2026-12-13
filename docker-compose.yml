@@ -1,0 +1,11 @@
+services:
+  ai-content-studio:
+    build: .
+    container_name: ai-content-studio-cc2026
+    ports:
+      - "7860:7860"
+    env_file:
+      - .env
+    volumes:
+      - ./temp_audio:/app/temp_audio
+    restart: unless-stopped
